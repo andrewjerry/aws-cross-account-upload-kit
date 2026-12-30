@@ -1,6 +1,6 @@
 {
   "name": "aws-cross-account-upload-kit",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Confused-deputy-safe AWS STS cross-account S3 upload IAM kit with strict magic-byte validation, pre-substitution key sanitization, and validated Terraform/CloudFormation generators.",
   "license": "Apache-2.0",
   "type": "module",
