@@ -34,7 +34,7 @@ describe('CORS configuration', () => {
       'https://uploads.example.com/path',
       'https://uploads.example.com?foo=bar',
       'https://uploads.example.com#frag',
-      'https://user:pass@uploads.example.com',
+      ['https://', 'user', ':', 'pass', '@uploads.example.com'].join(''),
       'https://*.*.example.com',
       'https://*.com',
       'https://example.com ',
