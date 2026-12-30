@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a defect or unexpected behavior
+labels: ["bug"]
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal steps or code snippet that reproduces the issue.
+      placeholder: |
+        1. Call ...
+        2. Pass ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Runtime & OS version
+      placeholder: "Node 22.x / macOS 15.x or Ubuntu 24.04"
+    validations:
+      required: true
