@@ -15,9 +15,17 @@ describe('Template generators (Fix #3: pre-interpolation validation)', () => {
     description: 'Uploads from trusted account',
   };
 
-  it('renders valid CloudFormation JSON with explicit trustedAccountId and ExternalId condition', () => {
+  it('renders valid CloudFormation JSON with NoEcho ExternalId parameter and no plaintext export', () => {
     const raw = generateCloudFormationTemplate(validConfig);
+    expect(raw).not.toContain(validConfig.externalId);
+
     const parsed = JSON.parse(raw) as {
+      Parameters: {
+        ExternalId: {
+          Type: string;
+          NoEcho: boolean;
+        };
+      };
       Resources: {
         CrossAccountUploadRole: {
           Properties: {
@@ -25,13 +33,18 @@ describe('Template generators (Fix #3: pre-interpolation validation)', () => {
             AssumeRolePolicyDocument: {
               Statement: Array<{
                 Principal: { AWS: string };
-                Condition: { StringEquals: { 'sts:ExternalId': string } };
+                Condition: { StringEquals: { 'sts:ExternalId': { Ref: string } } };
               }>;
             };
           };
         };
       };
+      Outputs: Record<string, unknown>;
     };
+
+    expect(parsed.Parameters.ExternalId.Type).toBe('String');
+    expect(parsed.Parameters.ExternalId.NoEcho).toBe(true);
+    expect(parsed.Outputs.ExternalId).toBeUndefined();
 
     const role = parsed.Resources.CrossAccountUploadRole.Properties;
     expect(role.RoleName).toBe(validConfig.roleName);
@@ -42,20 +55,16 @@ describe('Template generators (Fix #3: pre-interpolation validation)', () => {
       role.AssumeRolePolicyDocument.Statement[0]?.Condition.StringEquals[
         'sts:ExternalId'
       ]
-    ).toBe(validConfig.externalId);
+    ).toEqual({ Ref: 'ExternalId' });
   });
 
-  it('renders valid Terraform HCL with sensitive external_id and no raw secret in header comment', () => {
+  it('renders valid Terraform HCL with sensitive external_id and no hardcoded default', () => {
     const hcl = generateTerraformModule(validConfig);
     expect(hcl).toContain('resource "aws_iam_role" "cross_account_upload_role"');
     expect(hcl).toContain('arn:aws:iam::123456789012:root');
     expect(hcl).toContain('sensitive   = true');
-    const commentLines = hcl
-      .split('\n')
-      .filter(line => line.trimStart().startsWith('#'));
-    for (const line of commentLines) {
-      expect(line).not.toContain(validConfig.externalId);
-    }
+    expect(hcl).not.toContain(validConfig.externalId);
+    expect(hcl).not.toMatch(/variable "external_id"[\s\S]*?default\s*=/);
   });
 
   it('rejects HCL/JSON injection attempts via roleName', () => {

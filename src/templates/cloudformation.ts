@@ -27,6 +27,11 @@ export function generateCloudFormationTemplate(
         Default: config.bucketName,
         Description: 'S3 bucket name for file uploads',
       },
+      ExternalId: {
+        Type: 'String',
+        NoEcho: true,
+        Description: 'External ID required for role assumption (supply at deploy time)',
+      },
     },
     Resources: {
       CrossAccountUploadRole: {
@@ -45,7 +50,9 @@ export function generateCloudFormationTemplate(
                 Action: 'sts:AssumeRole',
                 Condition: {
                   StringEquals: {
-                    'sts:ExternalId': config.externalId,
+                    'sts:ExternalId': {
+                      Ref: 'ExternalId',
+                    },
                   },
                 },
               },
@@ -86,15 +93,6 @@ export function generateCloudFormationTemplate(
         Export: {
           Name: {
             'Fn::Sub': '${AWS::StackName}-UploadRoleArn',
-          },
-        },
-      },
-      ExternalId: {
-        Description: 'External ID required for role assumption',
-        Value: config.externalId,
-        Export: {
-          Name: {
-            'Fn::Sub': '${AWS::StackName}-ExternalId',
           },
         },
       },

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALLOWLISTED_TEXT_MIME_TYPES,
+  DEFAULT_DISALLOWED_EXTENSIONS,
   generateS3Key,
   sanitizeS3KeyValue,
   validateFile,
+  validateFileExtension,
   validateFileTypeFromMagicBytes,
   validateFilename,
   validateS3Key,
@@ -193,5 +196,50 @@ describe('validateFile & validateFilename', () => {
     const codes = errors.map(e => e.code);
     expect(codes).toContain('DISALLOWED_EXTENSION');
     expect(codes).toContain('FILE_TYPE_MISMATCH');
+  });
+
+  it('disallows active web/script/wasm extensions by default', () => {
+    const blocked = [
+      'page.html',
+      'page.htm',
+      'page.xhtml',
+      'icon.svg',
+      'shell.php',
+      'run.sh',
+      'mod.mjs',
+      'mod.cjs',
+      'bin.wasm',
+    ];
+    for (const name of blocked) {
+      const result = validateFileExtension(name);
+      expect(result.valid, `expected ${name} to be blocked`).toBe(false);
+      expect(result.code).toBe('DISALLOWED_EXTENSION');
+    }
+    expect(DEFAULT_DISALLOWED_EXTENSIONS).toContain('.svg');
+    expect(DEFAULT_DISALLOWED_EXTENSIONS).toContain('.wasm');
+  });
+
+  it('excludes text/xml and application/xml from default allowlisted text MIME types', async () => {
+    expect(ALLOWLISTED_TEXT_MIME_TYPES.has('text/xml')).toBe(false);
+    expect(ALLOWLISTED_TEXT_MIME_TYPES.has('application/xml')).toBe(false);
+
+    const xmlBytes = new TextEncoder().encode('<root><item>ok</item></root>');
+    const textXml = await validateFileTypeFromMagicBytes(
+      xmlBytes,
+      'text/xml',
+      'data.xml',
+      { allowText: true }
+    );
+    expect(textXml.valid).toBe(false);
+    expect(textXml.code).toBe('UNKNOWN_FILE_TYPE');
+
+    const appXml = await validateFileTypeFromMagicBytes(
+      xmlBytes,
+      'application/xml',
+      'data.xml',
+      { allowText: true }
+    );
+    expect(appXml.valid).toBe(false);
+    expect(appXml.code).toBe('UNKNOWN_FILE_TYPE');
   });
 });

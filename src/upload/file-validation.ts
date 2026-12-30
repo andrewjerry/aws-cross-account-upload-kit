@@ -38,6 +38,15 @@ export const DEFAULT_DISALLOWED_EXTENSIONS = [
   '.scr',
   '.vbs',
   '.js',
+  '.html',
+  '.htm',
+  '.xhtml',
+  '.svg',
+  '.php',
+  '.sh',
+  '.mjs',
+  '.cjs',
+  '.wasm',
 ];
 
 /**
@@ -66,9 +75,7 @@ export const ALLOWLISTED_TEXT_MIME_TYPES = new Set([
   'text/plain',
   'text/csv',
   'text/markdown',
-  'text/xml',
   'application/json',
-  'application/xml',
 ]);
 
 function normalizeMimeType(mime: string): string {

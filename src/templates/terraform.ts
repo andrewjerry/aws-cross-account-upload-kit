@@ -35,9 +35,8 @@ variable "role_name" {
 }
 
 variable "external_id" {
-  description = "External ID required for role assumption"
+  description = "External ID required for role assumption (supply via TF_VAR_external_id)"
   type        = string
-  default     = "${config.externalId}"
   sensitive   = true
 }
 
