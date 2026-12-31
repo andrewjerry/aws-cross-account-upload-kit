@@ -1,7 +1,7 @@
 # aws-cross-account-upload-kit
 
 [![CI](https://github.com/andrewjerry/aws-cross-account-upload-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/aws-cross-account-upload-kit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/andrewjerry/aws-cross-account-upload-kit)](https://github.com/andrewjerry/aws-cross-account-upload-kit/releases)
+[![npm](https://img.shields.io/npm/v/aws-cross-account-upload-kit)](https://www.npmjs.com/package/aws-cross-account-upload-kit)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](package.json)
 
